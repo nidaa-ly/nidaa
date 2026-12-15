@@ -16,7 +16,7 @@ main{max-width:560px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0 12px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-.box,.row,.phone>*{animation:rise .4s both}
+.box,.phone>*{animation:rise .4s both}
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px}
 .tabs button{flex:1;border:0;background:none;color:var(--mute);font:600 13px inherit;font-family:inherit;padding:9px 2px;border-radius:12px;cursor:pointer;transition:.2s}
 .tabs button.on{background:var(--brand);color:var(--onb)}
@@ -33,7 +33,7 @@ input{width:100%;font:600 15px inherit;font-family:inherit;padding:10px;border:1
 .item small{display:block;color:var(--mute);font-weight:400}
 .th{width:46px;height:46px;flex:none;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:26px;overflow:hidden;cursor:pointer}
 .th img{width:100%;height:100%;object-fit:cover}
-.badge{position:absolute;top:-6px;left:-6px;background:var(--gold);color:#2E2A26;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font:700 12px inherit;font-style:normal;animation:pop .3s}
+.badge{position:absolute;top:-6px;left:-6px;background:var(--gold);color:#2E2A26;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font:700 12px inherit;font-style:normal}
 .seg{display:flex;gap:6px;margin:10px 0}
 .seg button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 2px;font:600 14px inherit;font-family:inherit;cursor:pointer;transition:.2s}
 .seg button.on{background:var(--gold);color:#2E2A26;border-color:var(--gold)}
@@ -203,7 +203,8 @@ window.addProd=()=>{
   const fin=()=>setDoc(doc(db,'menu',id),m).then(()=>{$('pn').value=$('pp').value=$('pe').value=$('pf').value='';toast('تمت إضافة '+n+' ✅')});
   if($('pf').files[0])readImg($('pf').files[0],d=>{m.img=d;fin()});else fin()
 };
-window.add=async()=>{
+window.add=()=>addImpl().catch(e=>{console.error(e);toast("تعذّر إنشاء الطلب: "+(e.code||e.message))});
+async function addImpl(){
   const t=total();if(!t){toast('اختر منتجًا واحدًا على الأقل 🛒');return}
   const lines=Object.keys(cart).map(k=>({n:prod(k).n,q:cart[k]})),items=lines.map(l=>l.q+"× "+l.n).join("، ");
   const num=await runTransaction(db,async tx=>{const r=doc(db,'meta','counter'),s=await tx.get(r),d=s.exists()?s.data():{};const n=d.day==today()?d.seq+1:1;tx.set(r,{day:today(),seq:n});return n});
@@ -212,7 +213,7 @@ window.add=async()=>{
   b.set(doc(db,'orders',id),{num,items,lines,total:t,type,linked:false,ready:false,arrived:false,done:false,rating:0,t0:Date.now(),day:today()});
   b.set(doc(db,'board',id),{num,ready:false,t:Date.now()});
   await b.commit();cart={};cur={id,num};drawGrid();drawCart();drawQr()
-};
+}
 window.ready=async id=>{const b=writeBatch(db);b.update(doc(db,'orders',id),{ready:true,tR:Date.now()});b.update(doc(db,'board',id),{ready:true});await b.commit()};
 window.pickup=async id=>{const b=writeBatch(db);b.update(doc(db,'orders',id),{done:true});b.delete(doc(db,'board',id));await b.commit()};
 
