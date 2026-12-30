@@ -141,6 +141,29 @@ main{padding-bottom:160px}
 .inst{font:700 20px/1.5 Cairo,sans-serif;text-align:center;margin:8px 0 16px}
 .conf i{color:#C9A86A}
 @media (prefers-reduced-motion:reduce){.btn::after{display:none}}
+/* ===== بطاقات الفواتير، نافذة الإدارة، التقييم المرقّم ===== */
+.oc{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}
+.ot{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.oi{flex:1;min-width:0}.ino{font:700 17px Tajawal,sans-serif}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.om{direction:ltr;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:112px;padding-right:12px;border-right:1px solid var(--line)}
+.om span{font-size:12.5px;color:var(--mute)}
+.om b{font:700 17px Tajawal,sans-serif;color:var(--brand);margin-top:4px}
+.oa{display:flex;gap:8px;margin-top:10px}
+.tabs2{display:flex;gap:8px;margin:2px 0 8px}
+.tabs2 button{flex:1;border:1px solid rgba(246,240,228,.45);background:transparent;color:#F6F0E4;border-radius:99px;padding:8px;font:700 14px Cairo,sans-serif;cursor:pointer}
+.tabs2 button.on{background:var(--gold);border-color:var(--gold);color:#2E2218}
+.tbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.tbar select,.tbar input{flex:1;min-width:120px;margin:0}
+.ck{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}
+.ck input{width:20px;height:20px;margin:0;accent-color:#B8924A;flex:none}
+.mrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.mrow>input.n{flex:1;margin:0}
+.mf{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mf input,.mf select{margin:0}.mf .n{flex:1;min-width:130px}.mf .p{width:76px}.mf .d,.mf select{flex:1 1 100%}
+.sr{direction:ltr;display:flex;justify-content:center;gap:8px;margin-top:6px}
+.stars button{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.stars small{font:700 15px Tajawal,sans-serif;color:var(--ink);margin-top:2px}
 </style>
 </head>
 <body>
@@ -186,6 +209,8 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const dt=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
 const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)};
 const qs=new URLSearchParams(location.search).get('o');
+const dmy=t=>new Date(t).toLocaleDateString('en-GB');
+const tmf=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).replace('am','ص').replace('pm','م');
 const nItems=n=>n==1?'صنف واحد':n==2?'صنفان':n<=10?n+' أصناف':n+' صنفًا';
 const catOpts=(cats,sel)=>cats.map(c=>`<option value="${c.id}"${c.id==sel?' selected':''}>${esc(c.n)}</option>`).join('');
 const chipBar=(id,html)=>`<div class="chw"><button class="ar" onclick="scr('${id}',1)">›</button><div class="chips" id="${id}">${html}</div><button class="ar" onclick="scr('${id}',-1)">‹</button></div>`;
@@ -202,7 +227,7 @@ document.addEventListener('pointerdown',()=>{unlockAudio();window.redraw&&window
 function confetti(){const d=document.createElement('div');d.className='conf';const E=['✦','❖','●'];
   for(let i=0;i<26;i++)d.innerHTML+=`<i style="left:${Math.random()*95}%;animation-delay:${Math.random()*1.2}s;animation-duration:${2.4+Math.random()}s">${E[i%3]}</i>`;
   document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
-const stars=()=>'<div class="stars"><p class="mute">كيف كان طلبك؟</p>'+[1,2,3,4,5].map(n=>`<button onclick="rate(${n})">★</button>`).join('')+'</div>';
+const stars=()=>'<div class="stars"><p class="mute">قيّم طلبك من 1 إلى 5 (5 = ممتاز)</p><div class="sr">'+[1,2,3,4,5].map(n=>`<button onclick="rate(${n})"><span>★</span><small>${n}</small></button>`).join('')+'</div></div>';
 
 /* ============ العميل: /?o=الرمز ============ */
 function customer(){
@@ -248,7 +273,7 @@ function customer(){
     let s='';
     if(d.ready){
       s=`<div class="rdy"><div class="rttl">طلبك جاهز!</div><div class="numcard"><span class="lbl">رقم طلبك</span><b class="no">${esc(d.num)}</b></div>`;
-      if(d.received)s+=`<div class="inst">شكرًا لك، بالهناء والشفاء</div>`+(d.rating?`<p class="mute" style="text-align:center">شكرًا لتقييمك (${d.rating}/5)</p>`:stars());
+      if(d.received)s+=`<div class="inst">شكرًا لك، بالهناء والشفاء</div>`+(d.rating?`<p class="mute" style="text-align:center">شكرًا لتقييمك: ${d.rating} من 5</p>`:stars());
       else s+=`<div class="inst">${d.type==1?'سنخرجه لك عند سيارتك':'تعال للكاونتر لاستلام طلبك'}</div><button class="btn" onclick="recv()">استلمت طلبي</button>`;
       s+='</div>'}
     else{
@@ -329,7 +354,7 @@ window.hist=async()=>{
   try{
     const s=await getDocs(query(collection(db,'orders'),where('day','>=',f.slice(0,10)),where('day','<=',t.slice(0,10))));
     const r=s.docs.map(x=>({id:x.id,...x.data()})).filter(o=>o.t0>=a&&o.t0<=z).sort((x,y)=>y.t0-x.t0);
-    $('hr').innerHTML=`<p class="mute">عدد الفواتير: <b>${r.length}</b> · المبيعات: <b>${r.reduce((s,o)=>s+tot(o),0)} دينار</b></p>`+r.map(o=>`<div class="row"><div><b>فاتورة ${o.num}</b> <span class="mute">${dt(o.t0)}</span><div class="mute">${esc(o.items)}</div></div><div style="text-align:left"><b>${tot(o)} دينار</b><div class="mute">${o.done?'مسلّمة':o.ready?'جاهزة':'قيد التحضير'}</div></div></div>`).join('')
+    $('hr').innerHTML=`<p class="mute">عدد الفواتير: <b>${r.length}</b> · المبيعات: <b>${r.reduce((s,o)=>s+tot(o),0)} دينار</b></p>`+r.map(o=>`<div class="oc"><div class="ot"><div class="oi"><b class="ino">فاتورة ${o.num}</b><div class="mute">${esc(o.items)}</div><div class="tags"><span class="tag ${o.done?'g':'a'}">${o.done?'مسلّمة':o.ready?'جاهزة':'قيد التحضير'}</span><span class="tag">${TYPES[o.type]||''}</span></div></div>${meta(o)}</div></div>`).join('')
   }catch(e){ER(e)}
 };
 async function seed(){
@@ -349,7 +374,7 @@ function cashier(){
     app.innerHTML=`<div class="box"><b class="sec">طلب جديد</b><input class="sb" id="qs" placeholder="ابحث في المنيو" oninput="srch(this.value)"><div id="cchips"></div><div class="grid" id="menu"></div><div class="seg" id="types"></div><div class="inv"><span>رقم الفاتورة (تلقائي)</span><b id="inv"></b></div><div id="clrw"></div><div id="qrbox"></div></div>
     <div class="box"><b class="sec">الطلبات الحالية</b><div id="list"></div></div>
     <details class="box"><summary>سجل الفواتير والبحث بالتاريخ</summary><p class="hint" style="text-align:right">من</p><input type="datetime-local" id="hf" value="${td}T00:00"><p class="hint" style="text-align:right">إلى</p><input type="datetime-local" id="ht" value="${td}T23:59"><button class="btn" onclick="hist()" style="margin-top:8px">بحث</button><div id="hr" style="margin-top:10px"></div></details>
-    <details class="box"><summary>إدارة الأقسام والأصناف</summary><div id="mng"></div></details>
+    <div class="box"><button class="btn soft" onclick="openMng()">إدارة الأقسام والأصناف</button></div>
     <details class="box"><summary>إحصائيات اليوم</summary><div class="kpi" id="kpi" style="margin-top:10px"></div><div id="top" style="margin-top:10px"></div></details>
     <button class="btn soft sm" onclick="logout()">خروج</button><div class="fab" id="fab"></div>`;
     drawCart();
@@ -363,30 +388,48 @@ function cashier(){
     unsubs.push(onSnapshot(query(collection(db,'orders'),where('day','==',td)),s=>{orders=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.t0-a.t0);drawList();drawStats()}))
   })
 }
-function checkMng(){const g=cats.map(c=>c.id+c.n).join()+'|'+menu.map(m=>m.id+m.cat).join();if(g!=sig){sig=g;drawMng()}}
-function drawGrid(){
-  const g=$('menu');if(!g)return;
-  $('cchips').innerHTML=sq?'':chipBar('cch',cats.map(c=>`<button class="${c.id==curCat?'on':''}" onclick="setCat('${c.id}')">${esc(c.n)}</button>`).join(''));
-  const list=menu.filter(m=>sq?(m.n+' '+(m.d||'')).includes(sq):m.cat==curCat);
-  g.innerHTML=list.map(m=>`<div class="item">${ico(m.n)}<div class="im"><b>${esc(m.n)}</b>${m.d?`<span class="ds">${esc(m.d)}</span>`:''}<span class="pr">${m.p} دينار</span></div>${cart[m.id]?`<div class="stp"><button onclick="dec('${m.id}')">−</button><b>${cart[m.id]}</b><button onclick="inc('${m.id}')">+</button></div>`:`<button class="ad" onclick="inc('${m.id}')">أضف</button>`}</div>`).join('')||'<p class="mute">لا توجد أصناف.</p>';
-  const a=document.querySelector('#cch .on');a&&a.scrollIntoView({inline:'nearest',block:'nearest'})
-}
-function drawCart(){
-  if(!$('types'))return;
-  $('types').innerHTML=TYPES.map((x,i)=>`<button class="${i==type?'on':''}" onclick="setType(${i})">${x}</button>`).join('');
-  $('inv').textContent='#'+nextN;
-  const n=Object.values(cart).reduce((a,b)=>a+b,0),t=total(),f=$('fab');
-  $('clrw').innerHTML=n?'<button class="btn soft sm" onclick="clr()">إفراغ السلة</button>':'';
-  f.style.display=n?'flex':'none';
-  f.innerHTML=`<div><b>عندك ${nItems(n)}</b><span>الإجمالي ${t} دينار</span></div><button class="btn" onclick="add()">تأكيد الطلب وإنشاء الكود</button>`
-}
-function drawMng(){
-  const e=$('mng');if(!e)return;
-  const ord=cats.map(c=>c.id);
-  e.innerHTML='<b class="sec">الأقسام</b>'+cats.map(c=>`<div class="row"><input value="${esc(c.n)}" onchange="cset('${c.id}',this.value)"><button class="x" onclick="cdel('${c.id}')">حذف</button></div>`).join('')+
-  '<div class="row"><input id="cn" placeholder="اسم قسم جديد"><button class="btn sm" onclick="cadd()">إضافة</button></div><b class="sec" style="margin-top:14px">الأصناف</b>'+
-  menu.slice().sort((a,b)=>ord.indexOf(a.cat)-ord.indexOf(b.cat)||a.o-b.o).map(m=>`<div class="mi"><input class="n" value="${esc(m.n)}" onchange="pset('${m.id}','n',this.value)"><input class="p" type="number" value="${m.p}" onchange="pset('${m.id}','p',+this.value)"><input class="d" placeholder="وصف قصير" value="${esc(m.d||'')}" onchange="pset('${m.id}','d',this.value)"><select onchange="pset('${m.id}','cat',this.value)">${catOpts(cats,m.cat)}</select><button class="x" onclick="pdel('${m.id}')">حذف</button></div>`).join('')+
-  `<b class="sec" style="margin-top:14px">صنف جديد</b><input id="pn" placeholder="اسم الصنف"><input id="pp" type="number" inputmode="decimal" placeholder="السعر بالدينار"><input id="pd" placeholder="وصف قصير"><select id="pc">${catOpts(cats,curCat)}</select><button class="btn" onclick="addProd()" style="margin-top:6px">إضافة الصنف</button>`
+let mgTab='items',mgF='';const selI=new Set(),selC=new Set();
+function checkMng(){const g=cats.map(c=>c.id+c.n).join()+'|'+menu.map(m=>m.id+m.cat).join();if(g!=sig){sig=g;renderMng()}}
+const SET=()=>mgTab=='cats'?selC:selI;
+const mrows=()=>[...document.querySelectorAll('#mgb .mrow')].filter(r=>r.style.display!='none');
+function mgCount(){const s=SET(),r=mrows(),n=$('mgn'),a=$('mga');if(n)n.textContent='المحدد: '+s.size;if(a)a.checked=r.length>0&&r.every(x=>s.has(x.dataset.id))}
+window.sel=(id,on)=>{on?SET().add(id):SET().delete(id);mgCount()};
+window.selAll=on=>{const s=SET();mrows().forEach(r=>{on?s.add(r.dataset.id):s.delete(r.dataset.id);r.querySelector('input[type=checkbox]').checked=on});mgCount()};
+window.mgSearch=v=>{v=v.trim();document.querySelectorAll('#mgb .mrow').forEach(r=>r.style.display=!v||r.dataset.k.includes(v)?'':'none');mgCount()};
+window.mgFilter=v=>{mgF=v;renderMng()};
+window.mgGo=t=>{mgTab=t;renderMng()};
+window.closeMng=()=>{const o=$('mgv');o&&o.remove()};
+window.openMng=()=>{
+  if($('mgv'))return;const o=document.createElement('div');o.className='ov';o.id='mgv';
+  o.innerHTML='<div class="mh"><button class="cl" onclick="closeMng()">إغلاق</button><h2>إدارة المنيو</h2><div class="tabs2"><button id="tb-items" onclick="mgGo(\'items\')">الأصناف</button><button id="tb-cats" onclick="mgGo(\'cats\')">الأقسام</button></div></div><div class="sc" id="mgb"></div>';
+  document.body.appendChild(o);renderMng()
+};
+window.delSel=async()=>{
+  const s=[...SET()];if(!s.length){toast('لم تحدد شيئًا');return}
+  const b=writeBatch(db);
+  if(mgTab=='cats'){const its=menu.filter(m=>selC.has(m.cat));if(!confirm(`سيُحذف ${s.length} قسم و${its.length} صنف. متأكد؟`))return;its.forEach(m=>b.delete(doc(db,'menu',m.id)));s.forEach(id=>b.delete(doc(db,'cats',id)))}
+  else{if(!confirm(`حذف ${s.length} صنف؟`))return;s.forEach(id=>{b.delete(doc(db,'menu',id));delete cart[id]})}
+  try{await b.commit();SET().clear();toast('تم الحذف');drawGrid();drawCart()}catch(e){ER(e)}
+};
+window.mvSel=async()=>{
+  const to=$('mgmv').value,s=[...selI];if(!to||!s.length){toast('حدد أصنافًا واختر القسم');return}
+  const b=writeBatch(db);s.forEach(id=>b.update(doc(db,'menu',id),{cat:to}));
+  try{await b.commit();selI.clear();toast('تم النقل')}catch(e){ER(e)}
+};
+function renderMng(){
+  const b=$('mgb');if(!b)return;const st=b.scrollTop;
+  $('tb-items').className=mgTab=='items'?'on':'';$('tb-cats').className=mgTab=='cats'?'on':'';
+  if(mgTab=='cats'){
+    b.innerHTML='<div class="tbar"><label class="ck"><input type="checkbox" id="mga" onchange="selAll(this.checked)"> تحديد الكل</label><span class="mute" id="mgn"></span><button class="btn sm soft" onclick="delSel()">حذف المحدد</button></div>'+
+    cats.map(c=>`<div class="mrow" data-id="${c.id}" data-k="${esc(c.n)}"><label class="ck"><input type="checkbox" ${selC.has(c.id)?'checked':''} onchange="sel('${c.id}',this.checked)"></label><input class="n" value="${esc(c.n)}" onchange="cset('${c.id}',this.value)"><span class="mute">${menu.filter(m=>m.cat==c.id).length} صنف</span><button class="x" onclick="cdel('${c.id}')">حذف</button></div>`).join('')+
+    '<div class="box" style="margin-top:14px"><b class="sec">قسم جديد</b><input id="cn" placeholder="اسم القسم"><button class="btn" onclick="cadd()" style="margin-top:6px">إضافة القسم</button></div>'
+  }else{
+    const ord=cats.map(c=>c.id),list=menu.filter(m=>!mgF||m.cat==mgF).sort((x,y)=>ord.indexOf(x.cat)-ord.indexOf(y.cat)||x.o-y.o);
+    b.innerHTML=`<div class="tbar"><select onchange="mgFilter(this.value)"><option value="">كل الأقسام</option>${catOpts(cats,mgF)}</select><input placeholder="ابحث في الأصناف" oninput="mgSearch(this.value)"></div><div class="tbar"><label class="ck"><input type="checkbox" id="mga" onchange="selAll(this.checked)"> تحديد الكل</label><span class="mute" id="mgn"></span></div><div class="tbar"><select id="mgmv"><option value="">نقل المحدد إلى قسم...</option>${catOpts(cats,'')}</select><button class="btn sm soft" onclick="mvSel()">نقل</button><button class="btn sm soft" onclick="delSel()">حذف المحدد</button></div>`+
+    list.map(m=>`<div class="mrow" data-id="${m.id}" data-k="${esc(m.n+' '+(m.d||''))}"><label class="ck"><input type="checkbox" ${selI.has(m.id)?'checked':''} onchange="sel('${m.id}',this.checked)"></label><div class="mf"><input class="n" value="${esc(m.n)}" onchange="pset('${m.id}','n',this.value)"><input class="p" type="number" value="${m.p}" onchange="pset('${m.id}','p',+this.value)"><input class="d" placeholder="وصف قصير" value="${esc(m.d||'')}" onchange="pset('${m.id}','d',this.value)"><select onchange="pset('${m.id}','cat',this.value)">${catOpts(cats,m.cat)}</select></div><button class="x" onclick="pdel('${m.id}')">حذف</button></div>`).join('')+
+    `<div class="box" style="margin-top:14px"><b class="sec">صنف جديد</b><input id="pn" placeholder="اسم الصنف"><input id="pp" type="number" inputmode="decimal" placeholder="السعر بالدينار"><input id="pd" placeholder="وصف قصير"><select id="pc">${catOpts(cats,mgF||curCat)}</select><button class="btn" onclick="addProd()" style="margin-top:6px">إضافة الصنف</button></div>`
+  }
+  b.scrollTop=st;mgCount()
 }
 function drawQr(){
   const q=$('qrbox');if(!q)return;
@@ -395,10 +438,12 @@ function drawQr(){
   const url=location.origin+location.pathname+'?o='+cur.id;
   try{const k=qrcode(0,'M');k.addData(url);k.make();$('qr').innerHTML=k.createSvgTag(4,0)}catch(e){$('qr').textContent=url}
 }
+const stTag=o=>(o.linked?'<span class="tag g">مربوط</span>':'<span class="tag">بانتظار المسح</span>')+`<span class="tag">${TYPES[o.type]||''}</span>`+(o.edited?'<span class="tag a">عدّل العميل الطلب</span>':'')+(o.arrived?'<span class="tag a">العميل وصل</span>':'')+(o.received?'<span class="tag g">أكّد الاستلام</span>':'')+(o.rating?`<span class="tag a">تقييم ${o.rating} من 5</span>`:'');
+const meta=o=>`<div class="om"><span>${dmy(o.t0)}</span><span>${tmf(o.t0)}</span><b>${tot(o)} دينار</b></div>`;
 function drawList(){
   const l=$('list');if(!l)return;
   if(cur){const o=orders.find(x=>x.id==cur.id);if(o&&o.linked){cur=null;drawQr()}}
-  l.innerHTML=orders.filter(o=>!o.done).map(o=>`<div class="row"><div><b>فاتورة ${o.num}</b> <span class="mute">${dt(o.t0)}</span> · ${tot(o)} دينار<div class="mute">${esc(o.items)}</div>${o.linked?'<span class="tag g">مربوط</span> ':'<span class="tag">بانتظار المسح</span> '}<span class="tag">${TYPES[o.type]||''}</span> ${o.edited?'<span class="tag a">عدّل العميل الطلب</span> ':''}${o.arrived?'<span class="tag a">العميل وصل</span> ':''}${o.received?'<span class="tag g">أكّد الاستلام</span> ':''}${o.rating?`<span class="tag a">${o.rating} نجوم</span>`:''}</div>${o.ready?`<button class="btn sm soft" onclick="pickup('${o.id}')">تم التسليم</button>`:`<button class="btn sm" onclick="ready('${o.id}')">جاهز</button>`}</div>`).join('')||'<p class="mute">لا توجد طلبات حاليًا.</p>'
+  l.innerHTML=orders.filter(o=>!o.done).map(o=>`<div class="oc"><div class="ot"><div class="oi"><b class="ino">فاتورة ${o.num}</b><div class="mute">${esc(o.items)}</div><div class="tags">${stTag(o)}</div></div>${meta(o)}</div><div class="oa">${o.ready?`<button class="btn sm soft" onclick="pickup('${o.id}')">تم التسليم</button>`:`<button class="btn sm" onclick="ready('${o.id}')">جاهز</button>`}</div></div>`).join('')||'<p class="mute">لا توجد طلبات حاليًا.</p>'
 }
 function drawStats(){
   const k=$('kpi');if(!k)return;
